@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Threat Logs</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <h2>PSAT</h2>
+
+        <ul>
+          <li><a href="/">Dashboard</a></li>
+          <li><a href="/live">Live Analyzer</a></li>
+          <li class="active"><a href="/logs">Threat Logs</a></li>
+          <li><a href="/settings">Settings</a></li>
+        </ul>
+      </div>
+
+      <div class="main">
+        <h1>Threat Logs</h1>
+
+        <table border="1" cellpadding="10">
+          <tr>
+            <th>Password</th>
+            <th>Reason</th>
+          </tr>
+
+          {% for log in logs %}
+
+          <tr>
+            <td>{{ log.password }}</td>
+            <td>{{ log.reason }}</td>
+          </tr>
+
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </body>
+</html>

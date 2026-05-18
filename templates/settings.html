@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Settings</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <h2>PSAT</h2>
+
+        <ul>
+          <li>
+            <a href="/" style="color: white; text-decoration: none"
+              >Dashboard</a
+            >
+          </li>
+
+          <li>
+            <a href="/live" style="color: white; text-decoration: none"
+              >Live Analyzer</a
+            >
+          </li>
+
+          <li>
+            <a href="/logs" style="color: white; text-decoration: none"
+              >Threat Logs</a
+            >
+          </li>
+
+          <li class="active">
+            <a href="/settings" style="color: white; text-decoration: none"
+              >Settings</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div class="main">
+        <h1>Settings</h1>
+
+        <div class="card">
+          <h3>Password Generator Length</h3>
+
+          <input type="number" id="length" value="14" />
+
+          <br /><br />
+
+          <h3>Enable Symbols</h3>
+
+          <input type="checkbox" id="symbols" checked />
+
+          <br /><br />
+
+          <h3>Enable Numbers</h3>
+
+          <input type="checkbox" id="numbers" checked />
+
+          <br /><br />
+
+          <button onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function saveSettings() {
+        let length = document.getElementById("length").value;
+        let symbols = document.getElementById("symbols").checked;
+        let numbers = document.getElementById("numbers").checked;
+
+        await fetch("/save_settings", {
+          method: "POST",
+
+          headers: { "Content-Type": "application/json" },
+
+          body: JSON.stringify({
+            length: length,
+            symbols: symbols,
+            numbers: numbers,
+          }),
+        });
+
+        alert("Settings Saved!");
+      }
+    </script>
+  </body>
+</html>

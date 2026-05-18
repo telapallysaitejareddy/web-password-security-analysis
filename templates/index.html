@@ -1,0 +1,217 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Password Security Analyzer</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <h2>PSAT</h2>
+
+        <ul>
+          <li class="active">
+            <a href="/" style="color: white; text-decoration: none"
+              >Dashboard</a
+            >
+          </li>
+
+          <li>
+            <a href="/live" style="color: white; text-decoration: none"
+              >Live Analyzer</a
+            >
+          </li>
+
+          <li>
+            <a href="/logs" style="color: white; text-decoration: none"
+              >Threat Logs</a
+            >
+          </li>
+
+          <li>
+            <a href="/settings" style="color: white; text-decoration: none"
+              >Settings</a
+            >
+          </li>
+        </ul>
+
+        <div class="status">Monitoring: ACTIVE</div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div class="main">
+        <h1>Password Security Analysis & Threat Detection</h1>
+
+        <!-- PASSWORD INPUT -->
+
+        <div class="password-box">
+          <div class="password-field">
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter password"
+              oninput="checkPassword()"
+            />
+
+            <span class="eye" onclick="togglePassword()">👁</span>
+          </div>
+
+          <button onclick="checkPassword()">SCAN PASSWORD</button>
+
+          <button onclick="generatePassword()">Generate Secure Password</button>
+        </div>
+
+        <!-- SECURITY METRICS -->
+
+        <div class="metrics">
+          <div class="card">
+            <h3>🔒 Security Score</h3>
+            <p id="score">0 / 100</p>
+          </div>
+
+          <div class="card">
+            <h3>🔥 Entropy</h3>
+            <p id="entropy">0 bits</p>
+          </div>
+
+          <div class="card">
+            <h3>⏱ Crack Time</h3>
+            <p id="crack">instant</p>
+          </div>
+
+          <div class="card">
+            <h3>📏 Password Length</h3>
+            <p id="length">0 chars</p>
+          </div>
+        </div>
+
+        <!-- STRENGTH BAR -->
+
+        <div class="strength-bar">
+          <div id="strengthFill"></div>
+        </div>
+
+        <!-- RECOMMENDATIONS -->
+
+        <div class="recommendations">
+          <h3>Security Recommendations</h3>
+
+          <ul id="suggestions"></ul>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function checkPassword() {
+        let password = document.getElementById("password").value;
+
+        if (password.length == 0) {
+          document.getElementById("score").innerText = "0 / 100";
+          document.getElementById("entropy").innerText = "0 bits";
+          document.getElementById("crack").innerText = "instant";
+          document.getElementById("length").innerText = "0 chars";
+          document.getElementById("suggestions").innerHTML = "";
+
+          return;
+        }
+
+        let response = await fetch("/check_password", {
+          method: "POST",
+
+          headers: { "Content-Type": "application/json" },
+
+          body: JSON.stringify({ password: password }),
+        });
+
+        let data = await response.json();
+
+        /* Update Cards */
+
+        document.getElementById("score").innerText =
+          data.strength * 20 + " / 100";
+        document.getElementById("entropy").innerText = data.entropy + " bits";
+        document.getElementById("crack").innerText = data.crack_time;
+        document.getElementById("length").innerText =
+          password.length + " chars";
+
+        /* Strength Bar */
+
+        let bar = document.getElementById("strengthFill");
+
+        bar.style.width = data.strength * 20 + "%";
+
+        if (data.strength <= 1) {
+          bar.style.background = "#ff4d4d";
+        } else if (data.strength == 2) {
+          bar.style.background = "#ff944d";
+        } else if (data.strength == 3) {
+          bar.style.background = "#ffd633";
+        } else {
+          bar.style.background = "#2ecc71";
+        }
+
+        /* Suggestions */
+
+        let list = document.getElementById("suggestions");
+        list.innerHTML = "";
+
+        if (data.suggestions.length === 0) {
+          let li = document.createElement("li");
+          li.innerText = "Password looks strong 👍";
+          list.appendChild(li);
+        } else {
+          data.suggestions.forEach((s) => {
+            let li = document.createElement("li");
+            li.innerText = s;
+            list.appendChild(li);
+          });
+        }
+      }
+
+      /* PASSWORD GENERATOR USING SETTINGS */
+
+      async function generatePassword() {
+        let res = await fetch("/get_settings");
+        let settings = await res.json();
+
+        let chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+        if (settings.numbers) {
+          chars += "0123456789";
+        }
+
+        if (settings.symbols) {
+          chars += "!@#$%^&*";
+        }
+
+        let password = "";
+
+        for (let i = 0; i < settings.length; i++) {
+          password += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+
+        document.getElementById("password").value = password;
+
+        checkPassword();
+      }
+
+      /* SHOW / HIDE PASSWORD */
+
+      function togglePassword() {
+        let pass = document.getElementById("password");
+
+        if (pass.type === "password") {
+          pass.type = "text";
+        } else {
+          pass.type = "password";
+        }
+      }
+    </script>
+  </body>
+</html>

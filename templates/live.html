@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Live Password Analyzer</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="main">
+      <h1>Live Password Analyzer</h1>
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Type password..."
+        oninput="checkPassword()"
+      />
+
+      <div class="metrics">
+        <div class="card">
+          <h3>Security Score</h3>
+          <p id="score">0</p>
+        </div>
+
+        <div class="card">
+          <h3>Entropy</h3>
+          <p id="entropy">0 bits</p>
+        </div>
+
+        <div class="card">
+          <h3>Crack Time</h3>
+          <p id="crack">instant</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function checkPassword() {
+        let password = document.getElementById("password").value;
+
+        if (password.length === 0) return;
+
+        let response = await fetch("/check_password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: password }),
+        });
+
+        let data = await response.json();
+
+        document.getElementById("score").innerText = data.strength * 20;
+        document.getElementById("entropy").innerText = data.entropy + " bits";
+        document.getElementById("crack").innerText = data.crack_time;
+      }
+    </script>
+  </body>
+</html>
